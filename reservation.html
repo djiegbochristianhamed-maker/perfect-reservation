@@ -113,7 +113,7 @@ a{color:var(--acc)}
 <p class="note">Rien à copier : le technicien vérifie le paiement reçu sur son téléphone avant de se déplacer. Vous pouvez ajouter une capture d’écran dans la conversation WhatsApp.</p></div>
 <button id="c_send" type="button">Valider mon créneau sur WhatsApp</button>
 <p class="err" id="c_err" role="alert"></p>
-<p class="foot">Perfect Services TNT · Abidjan · WhatsApp 07 07 47 08 33 · Version 4</p>
+<p class="foot">Perfect Services TNT · Abidjan · WhatsApp 07 07 47 08 33 · Version 7</p>
 <button class="lnk" id="goTech" type="button">Espace technicien</button>
 </section>
 
@@ -148,6 +148,7 @@ a{color:var(--acc)}
 <label class="chk"><input type="checkbox" id="f_danger"><span>Site dangereux (risque de chute)</span><em>+5 000 F</em></label>
 <label class="l" for="f_cable">Câble total nécessaire (mètres)</label><input id="f_cable" type="number" inputmode="numeric" min="0" placeholder="15 m inclus, puis 300 F par mètre">
 <label class="l" for="f_mat">Matériel à fournir (F, 0 si aucun)</label><input id="f_mat" type="number" inputmode="numeric" min="0">
+<label class="l" for="f_gar">Garantie</label><select id="f_gar"><option value="0">Aucune</option><option value="1">1 mois</option><option value="3">3 mois</option></select><p class="note" id="f_garInfo"></p>
 </div>
 <div class="card"><h2>Devis</h2><table class="lines" id="f_lines"></table>
 <label class="l" for="f_nego">Prix convenu après négociation (laisser vide si pas de changement)</label><input id="f_nego" type="number" inputmode="numeric" min="0">
@@ -161,6 +162,7 @@ a{color:var(--acc)}
 <p class="err" id="f_err" role="alert"></p></div>
 </fieldset>
 <div id="f_payBox" hidden><div class="card"><h2>Paiement du solde</h2><p class="note" style="margin-top:0">Travail fait ? Envoyez la demande de paiement, puis confirmez quand l’argent est reçu.</p><label class="l" for="f_remise">Remise éventuelle (F)</label><input id="f_remise" type="number" inputmode="numeric" min="0" placeholder="0"><p class="note" id="f_net"></p><button class="yes" id="f_pay" type="button">Envoyer la demande de paiement</button><button id="f_done" type="button">Marquer terminé et payé</button></div></div>
+<div id="f_pdfBox" hidden><div class="card"><h2>Reçu et garantie</h2><p class="note" style="margin-top:0">Reçu PDF avec signature du client et durée de garantie. Choisissez ensuite WhatsApp pour l’envoyer.</p><button class="yes" id="f_pdf" type="button">Créer le reçu PDF</button><p class="err" id="f_pdfErr" role="alert"></p></div></div>
 <button class="ghost" id="f_back" type="button">Retour aux fiches</button>
 </section>
 <!-- ===== SIGNATURE À DISTANCE ===== -->
@@ -178,10 +180,11 @@ a{color:var(--acc)}
 var WHATSAPP = "2250707470833";   // votre WhatsApp pro, format international sans +
 var PAIEMENT = "07 07 47 08 33";  // numéro Wave / Orange Money affiché au client
 var LIEN_WAVE = "";  // lien de paiement Wave Business (facultatif)
+var GARANTIE_TXT = "La garantie couvre uniquement le matériel fourni par Perfect Services TNT (remplacement en cas de défaut). Elle ne couvre ni la main-d'oeuvre, ni le matériel fourni par le client ou un tiers, ni les dommages dus à la foudre, à l'humidité, aux chocs ou à l'intervention d'un tiers. En cas de casse, de perte ou de mauvaise utilisation, le client est responsable du matériel et le remplacement est à sa charge. Pour un suivi plus long, un contrat de maintenance de 6 à 12 mois est proposé. Présentez ce reçu pour bénéficier de la garantie.";
 var PIN = "2610";                 // code de l’espace technicien
 // ==================
 var ZONES=[{n:1,f:2000,c:["Abobo","Abobo-Baoulé","Belle-Ville"]},{n:2,f:5000,c:["Adjamé","Yopougon","Anyama"]},{n:3,f:5000,c:["Plateau","Cocody centre","Cocody Nord (Angré, Riviera 2)"]},{n:4,f:8000,c:["Djorobité","Riviera Palmeraie","Faya"]},{n:5,f:10000,c:["Bingerville","Songon"]}];
-var PRESTA=[{n:"Nouvelle installation parabole",p:10000},{n:"Réinstallation (déplacer la parabole)",p:8000},{n:"Dépannage réception parabole",p:5000},{n:"Installation antenne TNT",p:7000},{n:"Dépannage TNT",p:5000},{n:"Déménagement (désinstaller + réinstaller)",p:12000,dem:true}];
+var PRESTA=[{n:"Nouvelle installation parabole",p:10000,g:3},{n:"Réinstallation (déplacer la parabole)",p:8000,g:3},{n:"Dépannage réception parabole",p:5000,g:1},{n:"Installation antenne TNT",p:7000,g:3},{n:"Dépannage TNT",p:5000,g:1},{n:"Déménagement (désinstaller + réinstaller)",p:12000,g:3,dem:true}];
 var MAJ=1000,ACCES=3000,DANGER=5000,CABLE_M=300,CABLE_INCLUS=15,AUTRE="Autre quartier (tarif confirmé par WhatsApp)";
 var $=function(i){return document.getElementById(i)};
 function fcfa(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f")+" F"}
@@ -203,7 +206,7 @@ var AB="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 function pack(S){return S.map(function(t){var o="",px=-1,py=-1;for(var i=0;i<t.length;i+=2){var x=Math.min(63,t[i]>>2),y=Math.min(63,t[i+1]>>2);if(x===px&&y===py)continue;o+=AB[x]+AB[y];px=x;py=y}return o}).join(".")}
 function unpack(t){return t.split(".").filter(Boolean).map(function(w){var a=[];for(var i=0;i<w.length;i+=2)a.push(AB.indexOf(w[i])*4+2,AB.indexOf(w[i+1])*4+2);return a})}
 function lignes(o){var x=PRESTA[o.presta],L=[[x.n,x.p]];if(x.dem)L.push(["Frais de zone du nouveau lieu",ZONES[o.zone].f]);if(o.acces)L.push(["Accès difficile",ACCES]);if(o.danger)L.push(["Site dangereux",DANGER]);var ex=Math.max(0,o.cable-CABLE_INCLUS);if(ex>0)L.push(["Câble : "+ex+" m en plus",ex*CABLE_M]);if(o.mat>0)L.push(["Matériel fourni",o.mat]);return L}
-function d2o(r){var o={id:r[0],nom:r[1],presta:+r[2],zone:+r[3],acces:!!+r[4],danger:!!+r[5],cable:+r[6],mat:+r[7],nego:+r[8],total:+r[9]};o.L=lignes(o);o.neg=o.nego>0;return o}
+function d2o(r){var o={id:r[0],nom:r[1],presta:+r[2],zone:+r[3],acces:!!+r[4],danger:!!+r[5],cable:+r[6],mat:+r[7],nego:+r[8],total:+r[9],gar:+r[10]||0};o.L=lignes(o);o.neg=o.nego>0;return o}
 function fr(d){return d?d.split("-").reverse().join("/"):""}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
@@ -294,6 +297,7 @@ function liste(){
 var cur=null,fp=$("f_presta"),fz=$("f_zone");
 PRESTA.forEach(function(p,i){opt(fp,i,p.n+" – "+fcfa(p.p))});
 ZONES.forEach(function(z,i){opt(fz,i,"Zone "+z.n+" : "+z.c.join(", ")+" – "+fcfa(z.f))});
+fp.addEventListener("change",function(){$("f_gar").value=PRESTA[fp.value].g});
 function calc(){
   var x=PRESTA[fp.value],L=[[x.n,x.p]],t=x.p;
   if(x.dem){var z=ZONES[fz.value];L.push(["Frais de zone du nouveau lieu",z.f]);t+=z.f}
@@ -315,6 +319,7 @@ function fRender(){
   if(r.nego>0&&r.calc>r.nego){var rd=r.calc-r.nego;ni.textContent="Remise négociée : "+fcfa(rd)+" ("+(rd/r.calc*100).toFixed(1).replace(".",",")+" %)"}
   else if(r.nego>0&&r.nego>r.calc){ni.textContent="Le prix convenu dépasse le calcul de "+fcfa(r.nego-r.calc)}
   else ni.textContent="";
+  $("f_garInfo").textContent=(parseInt($("f_mat").value,10)||0)>0?"La garantie couvre uniquement le matériel fourni par Perfect Services TNT.":"Aucun matériel fourni : aucune garantie ne s’applique.";
 }
 ["f_presta","f_zone","f_acces","f_danger","f_cable","f_mat","f_nego"].forEach(function(i){$(i).addEventListener("input",fRender);$(i).addEventListener("change",fRender)});
 function ouvrir(id){
@@ -324,11 +329,11 @@ function ouvrir(id){
   $("f_statut").innerHTML="<span class='st "+LB[f.statut][1]+"'>"+LB[f.statut][0]+"</span>"+(f.statut==="paye"?" · "+fcfa(f.net)+" encaissés le "+f.paye+(f.remise>0?" (remise "+fcfa(f.remise)+")":""):"");
   $("f_info").innerHTML=esc(f.tel)+"<br>"+esc(f.commune)+" · "+esc(f.adresse)+"<br>"+esc(fr(f.jour))+", "+esc(f.tranche)+(f.pb?"<br>Problème : "+esc(f.pb):"")+"<br>Déplacement payé : "+(f.frais?fcfa(f.frais):"à confirmer")+" (payé depuis "+esc(f.ref||"—")+")<br><a href=\""+mapUrl(f)+"\" target=\"_blank\" rel=\"noopener\">Voir sur Google Maps</a> · <a href=\""+itiUrl(f)+"\" target=\"_blank\" rel=\"noopener\">Itinéraire</a>";
   fp.value=d.presta!=null?d.presta:(f.presta!==""?f.presta:0);
-  fz.value=d.zone||0;
+  fz.value=d.zone||0;$("f_gar").value=(d.garantie!=null)?d.garantie:PRESTA[fp.value].g;if(!$("f_gar").value)$("f_gar").value=PRESTA[fp.value].g;
   $("f_acces").checked=!!d.acces;$("f_danger").checked=!!d.danger;
   $("f_cable").value=d.cable||"";$("f_mat").value=d.mat||"";$("f_nego").value=d.nego||"";
   $("f_sigBox").hidden=true;$("f_err").textContent="";
-  var lock=f.statut==="accord"||f.statut==="refus"||f.statut==="paye";$("f_fs").disabled=lock;$("f_dec").hidden=lock;$("f_payBox").hidden=f.statut!=="accord";$("f_remise").value=f.remise||"";netInfo();
+  var lock=f.statut==="accord"||f.statut==="refus"||f.statut==="paye";$("f_fs").disabled=lock;$("f_dec").hidden=lock;$("f_payBox").hidden=f.statut!=="accord";$("f_remise").value=f.remise||"";netInfo();$("f_pdfBox").hidden=!(f.statut==="accord"||f.statut==="paye");if(f.statut==="accord"||f.statut==="paye")chargerPdf(function(){},function(){});
   fRender();vue("vFiche");affSig(f);
 }
 function affSig(f){
@@ -336,7 +341,7 @@ function affSig(f){
   var c=$("cv3");c.width=c.clientWidth;c.height=c.clientHeight;draw(c,f.sig);
   $("f_sigNote").textContent=(f.distance?"Signé à distance le ":"Signé sur place le ")+(f.signe||"")+(f.ecart?". Attention : le total signé ne correspond pas au devis enregistré.":"");
 }
-function devisSaisi(){var r=calc();return{presta:fp.value,zone:fz.value,acces:$("f_acces").checked,danger:$("f_danger").checked,cable:$("f_cable").value,mat:$("f_mat").value,nego:$("f_nego").value,L:r.L,total:r.total,negocie:r.nego>0}}
+function devisSaisi(){var r=calc();return{presta:fp.value,zone:fz.value,garantie:+$("f_gar").value,acces:$("f_acces").checked,danger:$("f_danger").checked,cable:$("f_cable").value,mat:$("f_mat").value,nego:$("f_nego").value,L:r.L,total:r.total,negocie:r.nego>0}}
 function maj_fiche(statut,extra){
   var a=load();a.forEach(function(x){if(x.id===cur.id){x.statut=statut;x.devis=devisSaisi();for(var k in extra)x[k]=extra[k];cur=x}});save(a);
 }
@@ -344,7 +349,9 @@ function recap(titre,fin){
   var dv=cur.devis,m=["*PERFECT SERVICES TNT – "+titre+"*","Client : "+cur.nom,""];
   dv.L.forEach(function(l){m.push(l[0]+" : "+fcfa(l[1]))});
   if(dv.negocie)m.push("(Prix convenu après échange)");
-  m.push("","*Total : "+fcfa(dv.total)+"*","",fin);
+  m.push("","*Total : "+fcfa(dv.total)+"*");
+  if(gEff(dv)>0)m.push("Garantie matériel : "+gEff(dv)+" mois à compter de la fin de l’intervention (matériel fourni par Perfect Services TNT).");
+  m.push("",fin);
   wa(num(cur.tel),m.join("\n"));
 }
 $("f_acc").addEventListener("click",function(){
@@ -365,6 +372,58 @@ $("f_valid").addEventListener("click",function(){
   ouvrir(cur.id);
 });
 $("f_back").addEventListener("click",liste);
+/* ---------- reçu PDF ---------- */
+var JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+function chargerPdf(ok,ko){
+  if(window.jspdf){ok();return}
+  var sc=document.createElement("script");sc.src=JSPDF;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);
+}
+function gEff(dv){return(+dv.mat>0)?(+dv.garantie||0):0}
+function fpdf(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" F"}
+function finGarantie(iso,mois){var x=new Date(iso+"T00:00:00");x.setMonth(x.getMonth()+mois);return x.toLocaleDateString("fr-FR")}
+function creerPdf(){
+  var f=cur,dv=f.devis,doc=new window.jspdf.jsPDF({unit:"mm",format:[148,235]}),W=148,y;
+  doc.setFillColor(11,61,46);doc.rect(0,0,W,26,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("PERFECT SERVICES TNT",10,12);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Reçu d'intervention et garantie - Abidjan - "+PAIEMENT,10,19);
+  doc.setTextColor(20,32,26);doc.setFontSize(10);y=35;
+  var dj=f.payeISO||new Date().toISOString().slice(0,10);
+  doc.setFont("helvetica","bold");doc.text("Reçu N° PS-"+f.id.slice(-6).toUpperCase(),10,y);
+  doc.setFont("helvetica","normal");doc.text(fr(dj),W-10,y,{align:"right"});
+  y+=8;doc.text("Client : "+f.nom,10,y);y+=5;doc.text("Téléphone : "+f.tel,10,y);y+=5;
+  var ad=doc.splitTextToSize("Adresse : "+f.adresse+" ("+f.commune+")",W-20);doc.text(ad,10,y);y+=ad.length*5+3;
+  doc.setFont("helvetica","bold");doc.text("Intervention",10,y);y+=2;doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(10,y,W-10,y);y+=5;
+  doc.setFont("helvetica","normal");
+  dv.L.forEach(function(l){var t=doc.splitTextToSize(l[0],W-50);doc.text(t,10,y);doc.text(fpdf(l[1]),W-10,y,{align:"right"});y+=t.length*5});
+  doc.line(10,y-2,W-10,y-2);y+=3;
+  if(dv.negocie){doc.text("Prix convenu après négociation",10,y);y+=5}
+  doc.setFont("helvetica","bold");doc.text("Total du devis",10,y);doc.text(fpdf(dv.total),W-10,y,{align:"right"});y+=5;
+  if(f.remise>0){doc.setFont("helvetica","normal");doc.text("Remise sur le solde",10,y);doc.text("- "+fpdf(f.remise),W-10,y,{align:"right"});y+=5;doc.setFont("helvetica","bold");doc.text("Net payé",10,y);doc.text(fpdf(f.net),W-10,y,{align:"right"});y+=5}
+  if(f.frais){doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Frais de déplacement réglés avant l'intervention : "+fpdf(f.frais)+" (non déduits)",10,y);y+=6;doc.setFontSize(10)}
+  y+=2;
+  var g=gEff(dv),gt=g>0?doc.splitTextToSize(GARANTIE_TXT,W-28):[],h=g>0?18+gt.length*3.6:12;
+  doc.setDrawColor(11,61,46);doc.setLineWidth(.5);doc.rect(10,y,W-20,h);
+  doc.setFont("helvetica","bold");doc.setFontSize(11);
+  if(g>0){doc.text("GARANTIE MATÉRIEL : "+g+" mois",14,y+6);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Valable du "+fr(dj)+" au "+finGarantie(dj,g),14,y+11);doc.setFontSize(8);doc.text(gt,14,y+16)}
+  else doc.text("Aucune garantie : aucun matériel fourni par Perfect Services TNT.",14,y+7);
+  y+=h+8;
+  doc.setTextColor(20,32,26);doc.setFontSize(9);doc.setFont("helvetica","normal");
+  doc.text("Signature du client"+(f.signe?" ("+String(f.signe).replace(/[\u202f\u00a0]/g," ")+")":""),10,y);
+  doc.setDrawColor(150);doc.setLineWidth(.2);doc.rect(10,y+2,60,24);
+  doc.setDrawColor(0);doc.setLineWidth(.4);
+  (f.sig||[]).forEach(function(t){for(var i=2;i<t.length;i+=2)doc.line(10+t[i-2]/255*60,y+2+t[i-1]/255*24,10+t[i]/255*60,y+2+t[i+1]/255*24)});
+  doc.setFontSize(8);doc.text("Conservez ce reçu : il est nécessaire pour faire jouer la garantie.",10,y+32);
+  var nom="Recu-PS-"+f.id.slice(-6).toUpperCase()+".pdf";
+  try{
+    var file=new File([doc.output("blob")],nom,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Reçu PS-"+f.id.slice(-6).toUpperCase(),text:"Reçu d'intervention et garantie"}).catch(function(){});return}
+  }catch(e){}
+  doc.save(nom);
+}
+$("f_pdf").addEventListener("click",function(){
+  $("f_pdfErr").textContent="";
+  chargerPdf(function(){try{creerPdf()}catch(e){$("f_pdfErr").textContent="Erreur de création du PDF."}},function(){$("f_pdfErr").textContent="Connexion internet nécessaire pour créer le PDF."});
+});
 function netInfo(){
   if(!cur||!cur.devis)return;
   var rm=parseInt($("f_remise").value,10)||0,tot=cur.devis.total;
@@ -374,7 +433,7 @@ $("f_remise").addEventListener("input",netInfo);
 $("f_done").addEventListener("click",function(){
   var rm=parseInt($("f_remise").value,10)||0,net=Math.max(0,cur.devis.total-rm);
   if(!window.confirm("Confirmer : travail terminé et "+fcfa(net)+" reçus ?"))return;
-  var a=load();a.forEach(function(x){if(x.id===cur.id){x.statut="paye";x.remise=rm;x.net=net;x.paye=new Date().toLocaleDateString("fr-FR");cur=x}});save(a);
+  var a=load();a.forEach(function(x){if(x.id===cur.id){x.statut="paye";x.remise=rm;x.net=net;x.paye=new Date().toLocaleDateString("fr-FR");x.payeISO=new Date().toISOString().slice(0,10);cur=x}});save(a);
   liste();
 });
 $("f_pay").addEventListener("click",function(){
@@ -406,7 +465,7 @@ $("f_clear").addEventListener("click",sg1.init);
 /* ---------- signature à distance : côté technicien ---------- */
 $("f_far").addEventListener("click",function(){
   maj_fiche("asigner",{});
-  var dv=cur.devis,d=[cur.id,cur.nom,dv.presta,dv.zone,dv.acces?1:0,dv.danger?1:0,+dv.cable||0,+dv.mat||0,+dv.nego||0,dv.total];
+  var dv=cur.devis,d=[cur.id,cur.nom,dv.presta,dv.zone,dv.acces?1:0,dv.danger?1:0,+dv.cable||0,+dv.mat||0,+dv.nego||0,dv.total,gEff(dv)];
   var lien=location.origin+location.pathname+"#d="+enc(d);
   wa(num(cur.tel),["*PERFECT SERVICES TNT – DEVIS À SIGNER*","Bonjour "+cur.nom+",","Voici le devis de l’intervention. Ouvrez le lien, vérifiez le montant et signez avec le doigt pour valider :","",lien,"","Le travail commence seulement après votre signature."].join("\n"));
   liste();
@@ -420,7 +479,7 @@ function signVue(){
   $("s_sub").textContent="Pour "+d.nom;
   $("s_lines").innerHTML=d.L.map(function(l){return"<tr><td>"+esc(l[0])+"</td><td>"+fcfa(l[1])+"</td></tr>"}).join("");
   $("s_total").textContent=fcfa(d.total);
-  $("s_note").textContent="Les frais de déplacement déjà payés ne sont pas déduits."+(d.neg?" Prix convenu après échange.":"");
+  $("s_note").textContent="Les frais de déplacement déjà payés ne sont pas déduits."+(d.neg?" Prix convenu après échange.":"")+(d.gar?" Garantie matériel : "+d.gar+" mois.":"");
   $("s_engage").textContent="Je soussigné(e) "+d.nom+" reconnais avoir pris connaissance du devis de "+fcfa(d.total)+", je l’accepte et je m’engage à le régler après l’intervention.";
   vue("vSign");sg2.init();
 }
