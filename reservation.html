@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="color-scheme" content="light">
 <title>Perfect Services TNT – Intervention</title>
 <style>
-:root{--bg:#f3f4f0;--card:#fff;--ink:#15241d;--mute:#5d6b63;--line:#d6dbd3;--acc:#f08a00;--acc-ink:#1b1200;--ok:#1f7a4d;--err:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#101813;--card:#18231c;--ink:#eef2ec;--mute:#9fb0a5;--line:#2c3b31;--acc:#f5a032;--acc-ink:#1b1200;--ok:#5fd09a;--err:#ff8a80}}
+:root{color-scheme:light;--bg:#f3f4f6;--card:#fff;--ink:#14201a;--mute:#5b6470;--line:#dcdfe4;--acc:#f77f00;--acc-ink:#1a0e00;--ok:#138a4f;--err:#b3261e;--hero:#0b3d2e}
+
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:16px}
 main{max-width:520px;margin:0 auto}
@@ -35,6 +37,39 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line
 canvas{width:100%;aspect-ratio:5/2;height:auto;background:#fff;border:2px dashed var(--line);border-radius:8px;touch-action:none;display:block}
 fieldset{border:0;margin:0;padding:0}
 .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:400;padding:10px;margin:0}
+
+body{padding:0}
+main{padding:16px 16px 32px}
+.card{border-radius:14px}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{border-radius:10px;padding:13px;border-width:1.5px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+button:not(.yes):not(.no):not(.ghost):not(.lnk):not(.item){box-shadow:0 3px 0 rgba(0,0,0,.2);border-radius:12px;font-size:1.05rem}
+button:not(.lnk):active{transform:translateY(2px);box-shadow:none}
+.hero{background:var(--hero);color:#fff;margin:-16px -16px 18px;padding:30px 20px 78px;position:relative;overflow:hidden}
+.hero h1{color:#fff;font-size:1.75rem;margin:0 0 6px;position:relative}
+.hero p{margin:0;color:#cfe3d9;max-width:62%;position:relative}
+.hero svg{position:absolute;right:6px;bottom:6px;width:150px;height:auto}
+.hero.slim{padding:26px 20px 30px}.hero.slim p{max-width:100%}
+.wave{opacity:0;animation:wave 2.4s ease-out infinite}
+.w2{animation-delay:.4s}.w3{animation-delay:.8s}
+@keyframes wave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.pull{margin-top:-52px;position:relative}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);animation:rise .5s ease both}
+ol.steps li:first-child{border-top:0}
+ol.steps li:nth-child(2){animation-delay:.12s}ol.steps li:nth-child(3){animation-delay:.24s}ol.steps li:nth-child(4){animation-delay:.36s}
+ol.steps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--hero);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.badges span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem}
+.fee{background:var(--hero);color:#fff;border-left:0;border-radius:12px}
+.fee span{color:#cfe3d9}.fee b{color:#ffb25c;font-size:2.2rem}
+.fee.pop{animation:pop .35s ease}
+@keyframes pop{from{opacity:.4;transform:scale(.96)}to{opacity:1;transform:none}}
+.foot{text-align:center;color:var(--mute);font-size:.85rem;margin:14px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.wave{opacity:.9}}
+.btnlink{display:block;text-align:center;font-weight:700;background:var(--hero);color:#fff;border-radius:12px;padding:14px;margin-top:10px;text-decoration:none}
+a{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -42,21 +77,29 @@ fieldset{border:0;margin:0;padding:0}
 
 <!-- ===== CLIENT ===== -->
 <section id="vClient">
-<h1>Réserver une intervention</h1>
-<p class="sub">Perfect Services TNT · antennes TNT, satellite, IPTV</p>
-<div class="card"><h2>Comment ça marche</h2><ul class="rules">
-<li>Vous payez les frais de déplacement : ils valident votre créneau.</li>
-<li>Le technicien constate sur place et vous remet un devis.</li>
-<li>Vous acceptez, vous négociez, ou vous refusez.</li>
-<li>Les frais de déplacement restent dus dans tous les cas. Ils ne sont pas déduits du devis.</li>
-<li>Majoration de 1 000 F le dimanche et après 18h.</li>
-</ul></div>
+<header class="hero">
+<svg viewBox="0 0 160 140" aria-hidden="true" fill="none" stroke-linecap="round">
+<g stroke="#fff" stroke-width="5"><path d="M28 52 Q40 112 100 100"/><path d="M62 88 L102 50"/><path d="M62 104 L56 132"/></g>
+<circle cx="104" cy="48" r="5" fill="#f77f00"/>
+<g stroke="#f77f00" stroke-width="4"><path class="wave" d="M116 38 Q126 48 116 58"/><path class="wave w2" d="M124 30 Q140 48 124 66"/><path class="wave w3" d="M132 22 Q154 48 132 74"/></g>
+</svg>
+<h1>Perfect Services TNT</h1><p>Antennes TNT, parabole et IPTV à Abidjan</p>
+</header>
+<div class="card pull"><h2>Comment ça marche</h2><ol class="steps">
+<li>Vous réservez et payez les frais de déplacement : votre créneau est validé.</li>
+<li>Le technicien se déplace, constate sur place et vous remet un devis.</li>
+<li>Vous acceptez, vous négociez ou vous refusez le devis.</li>
+<li>Après votre signature, le travail commence.</li></ol>
+<p class="note">Les frais de déplacement restent dus dans tous les cas et ne sont pas déduits du devis. Majoration de 1 000 F le dimanche et après 18h.</p></div>
+<div class="badges"><span>Paiement Wave ou Orange Money</span><span>Devis avant travaux</span><span>Signature sur téléphone</span></div>
 <div class="card"><h2>Vos informations</h2>
+<p class="note" style="margin:0 0 4px">(Veuillez remplir toutes les cases vides, s’il vous plaît.)</p>
 <label class="l" for="c_nom">Nom</label><input id="c_nom" type="text" autocomplete="name">
 <label class="l" for="c_tel">Téléphone (WhatsApp)</label><input id="c_tel" type="tel" inputmode="tel" autocomplete="tel">
 <label class="l" for="c_commune">Commune ou quartier</label><select id="c_commune"></select>
 <div class="fee" id="c_fee" hidden><span id="c_zone"></span><b id="c_feeTxt"></b><span>Frais de déplacement à payer</span><span id="c_maj" style="display:block"></span></div>
 <label class="l" for="c_adresse">Adresse précise ou point de repère</label><input id="c_adresse" type="text">
+<button class="ghost" id="c_geoBtn" type="button">Partager ma position sur la carte</button><p class="note" id="c_geoTxt">Facultatif : aide le technicien à vous trouver.</p>
 <label class="l" for="c_jour">Jour souhaité</label><input id="c_jour" type="date">
 <label class="l" for="c_tranche">Tranche horaire</label>
 <select id="c_tranche"><option value="">Choisir…</option><option>Matin (8h–12h)</option><option>Après-midi (12h–18h)</option><option>Soir (après 18h)</option></select>
@@ -64,11 +107,13 @@ fieldset{border:0;margin:0;padding:0}
 <label class="l" for="c_pb">Problème constaté (facultatif)</label><textarea id="c_pb"></textarea>
 </div>
 <div class="card"><h2>Paiement des frais</h2>
-<p style="margin:0">Envoyez le montant affiché par Wave ou Orange Money au <strong id="payNum"></strong>, puis saisissez la référence reçue.</p>
-<label class="l" for="c_ref">Référence du paiement</label><input id="c_ref" type="text" autocomplete="off">
-<p class="note">Envoyez aussi la capture d’écran du paiement dans la conversation WhatsApp. Le technicien se déplace une fois le paiement reçu.</p></div>
+<p style="margin:0">Envoyez le montant affiché par Wave ou Orange Money au <strong id="payNum"></strong>, puis indiquez le numéro utilisé.</p>
+<a class="btnlink" id="payLink" href="#" target="_blank" rel="noopener" hidden>Payer avec Wave</a>
+<label class="l" for="c_ref">Numéro avec lequel vous avez payé</label><input id="c_ref" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex. : 07 00 00 00 00">
+<p class="note">Rien à copier : le technicien vérifie le paiement reçu sur son téléphone avant de se déplacer. Vous pouvez ajouter une capture d’écran dans la conversation WhatsApp.</p></div>
 <button id="c_send" type="button">Valider mon créneau sur WhatsApp</button>
 <p class="err" id="c_err" role="alert"></p>
+<p class="foot">Perfect Services TNT · Abidjan · WhatsApp 07 07 47 08 33 · Version 3</p>
 <button class="lnk" id="goTech" type="button">Espace technicien</button>
 </section>
 
@@ -85,6 +130,7 @@ fieldset{border:0;margin:0;padding:0}
 <h1>Mes fiches</h1><p class="sub">Les créneaux validés par les clients</p>
 <div id="liste"></div>
 <p class="note" id="vide">Aucune fiche. Ouvrez le lien reçu sur WhatsApp pour en ajouter une.</p>
+<div class="card"><h2>Ajouter une fiche</h2><p class="note" style="margin-top:0">Si le lien du client ne s’ouvre pas, collez ici son message complet.</p><textarea id="coller" placeholder="Collez ici le message ou le lien"></textarea><button id="importBtn" type="button">Importer la fiche</button><p class="err" id="impErr" role="alert"></p></div>
 <button class="ghost" id="quit" type="button">Quitter l’espace technicien</button>
 </section>
 
@@ -113,11 +159,12 @@ fieldset{border:0;margin:0;padding:0}
 <div class="row"><button class="ghost" id="f_clear" type="button">Effacer</button><button class="yes" id="f_valid" type="button">Valider et commencer</button></div>
 <p class="err" id="f_err" role="alert"></p></div>
 </fieldset>
+<div id="f_payBox" hidden><div class="card"><h2>Paiement du solde</h2><label class="l" for="f_remise">Remise éventuelle (F)</label><input id="f_remise" type="number" inputmode="numeric" min="0" placeholder="0"><button class="yes" id="f_pay" type="button">Envoyer la demande de paiement</button></div></div>
 <button class="ghost" id="f_back" type="button">Retour aux fiches</button>
 </section>
 <!-- ===== SIGNATURE À DISTANCE ===== -->
 <section id="vSign" hidden>
-<h1>Devis à signer</h1><p class="sub" id="s_sub"></p>
+<header class="hero slim"><h1>Devis à signer</h1><p id="s_sub"></p></header>
 <div class="card"><table class="lines" id="s_lines"></table><div class="total"><span>Total</span><b id="s_total"></b></div><p class="note" id="s_note"></p></div>
 <div class="card"><h2>Votre signature</h2><p id="s_engage" style="margin-top:0"></p><canvas id="cv2"></canvas>
 <div class="row"><button class="ghost" id="s_clear" type="button">Effacer</button><button class="yes" id="s_ok" type="button">Accepter et signer</button></div>
@@ -127,9 +174,10 @@ fieldset{border:0;margin:0;padding:0}
 
 <script>
 // === À MODIFIER ===
-var WHATSAPP = "225XXXXXXXXXX";   // votre WhatsApp pro, format international sans +
-var PAIEMENT = "07 XX XX XX XX";  // numéro Wave / Orange Money affiché au client
-var PIN = "0000";                 // code de l’espace technicien
+var WHATSAPP = "2250707470833";   // votre WhatsApp pro, format international sans +
+var PAIEMENT = "07 07 47 08 33";  // numéro Wave / Orange Money affiché au client
+var LIEN_WAVE = "";  // lien de paiement Wave Business (facultatif)
+var PIN = "2610";                 // code de l’espace technicien
 // ==================
 var ZONES=[{n:1,f:2000,c:["Abobo","Abobo-Baoulé","Belle-Ville"]},{n:2,f:5000,c:["Adjamé","Yopougon","Anyama"]},{n:3,f:5000,c:["Plateau","Cocody centre","Cocody Nord (Angré, Riviera 2)"]},{n:4,f:8000,c:["Djorobité","Riviera Palmeraie","Faya"]},{n:5,f:10000,c:["Bingerville","Songon"]}];
 var PRESTA=[{n:"Nouvelle installation parabole",p:10000},{n:"Réinstallation (déplacer la parabole)",p:8000},{n:"Dépannage réception parabole",p:5000},{n:"Installation antenne TNT",p:7000},{n:"Dépannage TNT",p:5000},{n:"Déménagement (désinstaller + réinstaller)",p:12000,dem:true}];
@@ -144,8 +192,17 @@ function save(a){sv("ps_fiches",JSON.stringify(a))}
 function zoneOf(c){for(var i=0;i<ZONES.length;i++)if(ZONES[i].c.indexOf(c)>-1)return ZONES[i];return null}
 function num(t){var d=String(t).replace(/\D/g,"");return d.length===10?"225"+d:d}
 function wa(n,m){window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank")}
-function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function a2f(r){return{id:r[0],nom:r[1],tel:r[2],commune:r[3],adresse:r[4],jour:r[5],tranche:r[6],presta:r[7],pb:r[8],frais:r[9],ref:r[10],geo:r[11]}}
+function qd(f){return f.geo?f.geo:encodeURIComponent(f.adresse+", "+f.commune+", Abidjan")}
+function mapUrl(f){return f.geo?"https://www.google.com/maps?q="+f.geo:"https://www.google.com/maps/search/?api=1&query="+qd(f)}
+function itiUrl(f){return "https://www.google.com/maps/dir/?api=1&destination="+qd(f)}
+var AB="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function pack(S){return S.map(function(t){var o="",px=-1,py=-1;for(var i=0;i<t.length;i+=2){var x=Math.min(63,t[i]>>2),y=Math.min(63,t[i+1]>>2);if(x===px&&y===py)continue;o+=AB[x]+AB[y];px=x;py=y}return o}).join(".")}
+function unpack(t){return t.split(".").filter(Boolean).map(function(w){var a=[];for(var i=0;i<w.length;i+=2)a.push(AB.indexOf(w[i])*4+2,AB.indexOf(w[i+1])*4+2);return a})}
+function lignes(o){var x=PRESTA[o.presta],L=[[x.n,x.p]];if(x.dem)L.push(["Frais de zone du nouveau lieu",ZONES[o.zone].f]);if(o.acces)L.push(["Accès difficile",ACCES]);if(o.danger)L.push(["Site dangereux",DANGER]);var ex=Math.max(0,o.cable-CABLE_INCLUS);if(ex>0)L.push(["Câble : "+ex+" m en plus",ex*CABLE_M]);if(o.mat>0)L.push(["Matériel fourni",o.mat]);return L}
+function d2o(r){var o={id:r[0],nom:r[1],presta:+r[2],zone:+r[3],acces:!!+r[4],danger:!!+r[5],cable:+r[6],mat:+r[7],nego:+r[8],total:+r[9]};o.L=lignes(o);o.neg=o.nego>0;return o}
 function fr(d){return d?d.split("-").reverse().join("/"):""}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
@@ -165,11 +222,11 @@ function entrer(){importer();if(ouvrirApres){var o=ouvrirApres;ouvrirApres=null;
 function session(){try{sessionStorage.setItem("ps_ok","1")}catch(e){}}
 function importer(){
   var h=location.hash;
-  if(h.indexOf("#s=")===0){try{var g=dec(h.slice(3)),b=load(),trouve=false;
+  if(h.indexOf("#s=")===0){try{var r=dec(h.slice(3)),g={id:r[0],total:r[1],t:r[2],p:unpack(r[3])},b=load(),trouve=false;
     b.forEach(function(x){if(x.id===g.id){x.statut="accord";x.sig=g.p;x.signe=g.t;x.distance=true;x.ecart=!!(x.devis&&x.devis.total!==g.total);trouve=true}});
     save(b);history.replaceState(null,"",location.pathname+"#tech");if(trouve)ouvrirApres=g.id}catch(e){}return}
   if(h.indexOf("#f=")!==0)return;
-  try{var f=dec(h.slice(3)),a=load();
+  try{var f=a2f(dec(h.slice(3))),a=load();
     if(!a.some(function(x){return x.id===f.id})){f.statut="attente";a.unshift(f);save(a)}
     history.replaceState(null,"",location.pathname+"#tech");
   }catch(e){}
@@ -177,6 +234,7 @@ function importer(){
 
 /* ---------- CLIENT ---------- */
 $("payNum").textContent=PAIEMENT;
+if(LIEN_WAVE){$("payLink").href=LIEN_WAVE;$("payLink").hidden=false}
 var cs=$("c_commune");opt(cs,"","Choisir…");
 ZONES.forEach(function(z){var g=document.createElement("optgroup");g.label="Zone "+z.n+" – "+fcfa(z.f);z.c.forEach(function(c){opt(g,c,c)});cs.appendChild(g)});
 opt(cs,AUTRE,AUTRE);
@@ -188,19 +246,27 @@ function cRefresh(){
   if(z){b.hidden=false;$("c_zone").textContent="Zone "+z.n;$("c_feeTxt").textContent=fcfa(z.f+m);$("c_maj").textContent=m?"Dont majoration dimanche ou soir : "+fcfa(m):""}
   else if(cs.value===AUTRE){b.hidden=false;$("c_zone").textContent="Zone à confirmer";$("c_feeTxt").textContent="Tarif sur demande";$("c_maj").textContent=""}
   else b.hidden=true;
+  if(!b.hidden){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 }
 ["c_commune","c_jour","c_tranche"].forEach(function(i){$(i).addEventListener("change",cRefresh)});
 $("c_send").addEventListener("click",function(){
   var v=function(i){return $(i).value.trim()},z=zoneOf(cs.value),autre=cs.value===AUTRE;
   var ch=[["c_nom","votre nom"],["c_tel","votre téléphone"],["c_commune","votre commune"],["c_adresse","l’adresse ou un repère"],["c_jour","le jour souhaité"],["c_tranche","la tranche horaire"]];
   for(var i=0;i<ch.length;i++)if(!v(ch[i][0])){$("c_err").textContent="Renseignez "+ch[i][1]+".";$(ch[i][0]).focus();return}
-  if(!autre&&!v("c_ref")){$("c_err").textContent="Saisissez la référence du paiement.";$("c_ref").focus();return}
+  if(!autre&&!v("c_ref")){$("c_err").textContent="Saisissez le numéro avec lequel vous avez payé.";$("c_ref").focus();return}
   $("c_err").textContent="";
   var m=maj(),frais=z?z.f+m:0;
-  var f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom:v("c_nom"),tel:v("c_tel"),commune:v("c_commune"),adresse:v("c_adresse"),jour:v("c_jour"),tranche:v("c_tranche"),presta:v("c_presta"),pb:v("c_pb"),frais:frais,ref:v("c_ref")};
-  var lien=location.origin+location.pathname+"#f="+enc(f);
+  var f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom:v("c_nom"),tel:v("c_tel"),commune:v("c_commune"),adresse:v("c_adresse"),jour:v("c_jour"),tranche:v("c_tranche"),presta:v("c_presta"),pb:v("c_pb"),frais:frais,ref:v("c_ref"),geo:geo};
+  var lien=location.origin+location.pathname+"#f="+enc([f.id,f.nom,f.tel,f.commune,f.adresse,f.jour,f.tranche,f.presta,f.pb,f.frais,f.ref,f.geo]);
   var p=f.presta!==""?PRESTA[f.presta].n:"À déterminer";
-  wa(WHATSAPP,["*NOUVEAU CRÉNEAU*","Nom : "+f.nom,"Téléphone : "+f.tel,"Commune : "+f.commune,"Adresse : "+f.adresse,"Créneau : "+fr(f.jour)+", "+f.tranche,"Besoin : "+p,f.pb?"Problème : "+f.pb:"","Frais de déplacement : "+(z?fcfa(frais):"à confirmer"),"Référence paiement : "+(f.ref||"—"),"","Fiche technicien : "+lien].filter(function(x){return x!==""||true}).join("\n"));
+  wa(WHATSAPP,["*NOUVEAU CRÉNEAU*","Nom : "+f.nom,"Téléphone : "+f.tel,"Commune : "+f.commune,"Adresse : "+f.adresse,f.geo?"Position : https://www.google.com/maps?q="+f.geo:"Carte : https://www.google.com/maps/search/?api=1&query="+qd(f),"Créneau : "+fr(f.jour)+", "+f.tranche,"Besoin : "+p,f.pb?"Problème : "+f.pb:"","Frais de déplacement : "+(z?fcfa(frais):"à confirmer"),"Payé depuis : "+(f.ref||"—"),"","Fiche technicien : "+lien].filter(function(x){return x!==""||true}).join("\n"));
+});
+var geo="";
+$("c_geoBtn").addEventListener("click",function(){
+  var t=$("c_geoTxt");
+  if(!navigator.geolocation){t.textContent="Position non disponible sur ce téléphone.";return}
+  t.textContent="Recherche de votre position…";
+  navigator.geolocation.getCurrentPosition(function(p){geo=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5);t.textContent="Position enregistrée. Elle sera envoyée au technicien."},function(){t.textContent="Position refusée. Indiquez bien l’adresse ou un repère."},{enableHighAccuracy:true,timeout:15000});
 });
 $("goTech").addEventListener("click",function(){location.hash="#tech"});
 
@@ -251,13 +317,13 @@ function ouvrir(id){
   var f=cur,d=f.devis||{};
   $("f_titre").textContent=f.nom;
   $("f_statut").innerHTML="<span class='st "+LB[f.statut][1]+"'>"+LB[f.statut][0]+"</span>";
-  $("f_info").innerHTML=esc(f.tel)+"<br>"+esc(f.commune)+" · "+esc(f.adresse)+"<br>"+esc(fr(f.jour))+", "+esc(f.tranche)+(f.pb?"<br>Problème : "+esc(f.pb):"")+"<br>Déplacement payé : "+(f.frais?fcfa(f.frais):"à confirmer")+" (réf. "+esc(f.ref||"—")+")";
+  $("f_info").innerHTML=esc(f.tel)+"<br>"+esc(f.commune)+" · "+esc(f.adresse)+"<br>"+esc(fr(f.jour))+", "+esc(f.tranche)+(f.pb?"<br>Problème : "+esc(f.pb):"")+"<br>Déplacement payé : "+(f.frais?fcfa(f.frais):"à confirmer")+" (payé depuis "+esc(f.ref||"—")+")<br><a href=\""+mapUrl(f)+"\" target=\"_blank\" rel=\"noopener\">Voir sur Google Maps</a> · <a href=\""+itiUrl(f)+"\" target=\"_blank\" rel=\"noopener\">Itinéraire</a>";
   fp.value=d.presta!=null?d.presta:(f.presta!==""?f.presta:0);
   fz.value=d.zone||0;
   $("f_acces").checked=!!d.acces;$("f_danger").checked=!!d.danger;
   $("f_cable").value=d.cable||"";$("f_mat").value=d.mat||"";$("f_nego").value=d.nego||"";
   $("f_sigBox").hidden=true;$("f_err").textContent="";
-  var lock=f.statut==="accord"||f.statut==="refus";$("f_fs").disabled=lock;$("f_dec").hidden=lock;
+  var lock=f.statut==="accord"||f.statut==="refus";$("f_fs").disabled=lock;$("f_dec").hidden=lock;$("f_payBox").hidden=f.statut!=="accord";
   fRender();vue("vFiche");affSig(f);
 }
 function affSig(f){
@@ -294,6 +360,13 @@ $("f_valid").addEventListener("click",function(){
   liste();
 });
 $("f_back").addEventListener("click",liste);
+$("f_pay").addEventListener("click",function(){
+  var rm=parseInt($("f_remise").value,10)||0,t=Math.max(0,cur.devis.total-rm);
+  var m=["*PERFECT SERVICES TNT – PAIEMENT*","Bonjour "+cur.nom+", merci pour votre confiance.","Solde à payer : *"+fcfa(t)+"*"];
+  if(rm>0)m.push("(remise accordée : "+fcfa(rm)+")");
+  m.push(LIEN_WAVE?"Payer par Wave : "+LIEN_WAVE:"Payez par Wave ou Orange Money au "+PAIEMENT);
+  wa(num(cur.tel),m.join("\n"));
+});
 
 /* ---------- signature (tracé enregistré en points) ---------- */
 function Sig(c){
@@ -316,7 +389,7 @@ $("f_clear").addEventListener("click",sg1.init);
 /* ---------- signature à distance : côté technicien ---------- */
 $("f_far").addEventListener("click",function(){
   maj_fiche("asigner",{});
-  var dv=cur.devis,d={id:cur.id,nom:cur.nom,L:dv.L,total:dv.total,neg:dv.negocie};
+  var dv=cur.devis,d=[cur.id,cur.nom,dv.presta,dv.zone,dv.acces?1:0,dv.danger?1:0,+dv.cable||0,+dv.mat||0,+dv.nego||0,dv.total];
   var lien=location.origin+location.pathname+"#d="+enc(d);
   wa(num(cur.tel),["*PERFECT SERVICES TNT – DEVIS À SIGNER*","Bonjour "+cur.nom+",","Voici le devis de l’intervention. Ouvrez le lien, vérifiez le montant et signez avec le doigt pour valider :","",lien,"","Le travail commence seulement après votre signature."].join("\n"));
   liste();
@@ -325,7 +398,7 @@ $("f_far").addEventListener("click",function(){
 /* ---------- signature à distance : côté client ---------- */
 var devSig=null;
 function signVue(){
-  try{devSig=dec(location.hash.slice(3))}catch(e){vue("vClient");return}
+  try{devSig=d2o(dec(location.hash.slice(3)))}catch(e){vue("vClient");return}
   var d=devSig;
   $("s_sub").textContent="Pour "+d.nom;
   $("s_lines").innerHTML=d.L.map(function(l){return"<tr><td>"+esc(l[0])+"</td><td>"+fcfa(l[1])+"</td></tr>"}).join("");
@@ -339,7 +412,7 @@ $("s_ok").addEventListener("click",function(){
   if(!sg2.drawn()){$("s_err").textContent="Signez dans le cadre avant de valider.";return}
   $("s_err").textContent="";
   var d=devSig,t=new Date().toLocaleString("fr-FR");
-  var lien=location.origin+location.pathname+"#s="+enc({id:d.id,total:d.total,t:t,p:sg2.strokes});
+  var lien=location.origin+location.pathname+"#s="+enc([d.id,d.total,t,pack(sg2.strokes)]);
   wa(WHATSAPP,["*DEVIS ACCEPTÉ ET SIGNÉ*","Client : "+d.nom,"Total : "+fcfa(d.total),"Signé le "+t,"","Fiche technicien : "+lien].join("\n"));
 });
 $("s_no").addEventListener("click",function(){
@@ -347,6 +420,12 @@ $("s_no").addEventListener("click",function(){
   wa(WHATSAPP,["*DEVIS REFUSÉ*","Client : "+d.nom,"Total proposé : "+fcfa(d.total),"","Les frais de déplacement déjà payés restent dus."].join("\n"));
 });
 
+$("importBtn").addEventListener("click",function(){
+  var m=$("coller").value.match(/#[fs]=[A-Za-z0-9_\-+\/=]+/);
+  if(!m){$("impErr").textContent="Aucun lien trouvé dans ce texte.";return}
+  $("impErr").textContent="";$("coller").value="";
+  if(location.hash===m[0])route();else location.hash=m[0];
+});
 window.addEventListener("hashchange",route);
 route();
 </script>
