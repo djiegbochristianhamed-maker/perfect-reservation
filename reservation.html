@@ -113,7 +113,7 @@ a{color:var(--acc)}
 <p class="note">Rien à copier : le technicien vérifie le paiement reçu sur son téléphone avant de se déplacer. Vous pouvez ajouter une capture d’écran dans la conversation WhatsApp.</p></div>
 <button id="c_send" type="button">Valider mon créneau sur WhatsApp</button>
 <p class="err" id="c_err" role="alert"></p>
-<p class="foot">Perfect Services TNT · Abidjan · WhatsApp 07 07 47 08 33 · Version 3</p>
+<p class="foot">Perfect Services TNT · Abidjan · WhatsApp 07 07 47 08 33 · Version 4</p>
 <button class="lnk" id="goTech" type="button">Espace technicien</button>
 </section>
 
@@ -152,6 +152,7 @@ a{color:var(--acc)}
 <div class="card"><h2>Devis</h2><table class="lines" id="f_lines"></table>
 <label class="l" for="f_nego">Prix convenu après négociation (laisser vide si pas de changement)</label><input id="f_nego" type="number" inputmode="numeric" min="0">
 <div class="total"><span>Total à payer</span><b id="f_total">0 F</b></div>
+<p class="note" id="f_negoInfo"></p>
 <p class="note">Les frais de déplacement déjà payés ne sont pas déduits.</p></div>
 <div id="f_dec"><div class="row"><button class="yes" id="f_acc" type="button">Client d’accord</button><button class="no" id="f_ref" type="button">Client refuse</button></div><button class="ghost" id="f_far" type="button">Client absent : envoyer le devis à signer</button><p class="note">Le travail commence seulement après la signature du client.</p></div>
 <div class="card" id="f_sigBox" hidden><h2>Signature du client</h2>
@@ -159,7 +160,7 @@ a{color:var(--acc)}
 <div class="row"><button class="ghost" id="f_clear" type="button">Effacer</button><button class="yes" id="f_valid" type="button">Valider et commencer</button></div>
 <p class="err" id="f_err" role="alert"></p></div>
 </fieldset>
-<div id="f_payBox" hidden><div class="card"><h2>Paiement du solde</h2><label class="l" for="f_remise">Remise éventuelle (F)</label><input id="f_remise" type="number" inputmode="numeric" min="0" placeholder="0"><button class="yes" id="f_pay" type="button">Envoyer la demande de paiement</button></div></div>
+<div id="f_payBox" hidden><div class="card"><h2>Paiement du solde</h2><p class="note" style="margin-top:0">Travail fait ? Envoyez la demande de paiement, puis confirmez quand l’argent est reçu.</p><label class="l" for="f_remise">Remise éventuelle (F)</label><input id="f_remise" type="number" inputmode="numeric" min="0" placeholder="0"><p class="note" id="f_net"></p><button class="yes" id="f_pay" type="button">Envoyer la demande de paiement</button><button id="f_done" type="button">Marquer terminé et payé</button></div></div>
 <button class="ghost" id="f_back" type="button">Retour aux fiches</button>
 </section>
 <!-- ===== SIGNATURE À DISTANCE ===== -->
@@ -278,7 +279,7 @@ $("pinBack").addEventListener("click",function(){history.replaceState(null,"",lo
 $("quit").addEventListener("click",function(){try{sessionStorage.removeItem("ps_ok")}catch(e){}history.replaceState(null,"",location.pathname);vue("vClient")});
 
 /* ---------- LISTE ---------- */
-var LB={attente:["En attente","a"],asigner:["À signer à distance","a"],accord:["Accepté","o"],refus:["Refusé","r"]};
+var LB={attente:["En attente","a"],asigner:["À signer à distance","a"],accord:["Accepté","o"],refus:["Refusé","r"],paye:["Terminé et payé","o"]};
 function liste(){
   var a=load(),b=$("liste");b.innerHTML="";$("vide").hidden=a.length>0;
   a.forEach(function(f){
@@ -310,20 +311,24 @@ function fRender(){
   var r=calc();
   $("f_lines").innerHTML=r.L.map(function(l){return"<tr><td>"+esc(l[0])+"</td><td>"+fcfa(l[1])+"</td></tr>"}).join("");
   $("f_total").textContent=fcfa(r.total);
+  var ni=$("f_negoInfo");
+  if(r.nego>0&&r.calc>r.nego){var rd=r.calc-r.nego;ni.textContent="Remise négociée : "+fcfa(rd)+" ("+(rd/r.calc*100).toFixed(1).replace(".",",")+" %)"}
+  else if(r.nego>0&&r.nego>r.calc){ni.textContent="Le prix convenu dépasse le calcul de "+fcfa(r.nego-r.calc)}
+  else ni.textContent="";
 }
 ["f_presta","f_zone","f_acces","f_danger","f_cable","f_mat","f_nego"].forEach(function(i){$(i).addEventListener("input",fRender);$(i).addEventListener("change",fRender)});
 function ouvrir(id){
   cur=load().filter(function(x){return x.id===id})[0];if(!cur)return;
   var f=cur,d=f.devis||{};
   $("f_titre").textContent=f.nom;
-  $("f_statut").innerHTML="<span class='st "+LB[f.statut][1]+"'>"+LB[f.statut][0]+"</span>";
+  $("f_statut").innerHTML="<span class='st "+LB[f.statut][1]+"'>"+LB[f.statut][0]+"</span>"+(f.statut==="paye"?" · "+fcfa(f.net)+" encaissés le "+f.paye+(f.remise>0?" (remise "+fcfa(f.remise)+")":""):"");
   $("f_info").innerHTML=esc(f.tel)+"<br>"+esc(f.commune)+" · "+esc(f.adresse)+"<br>"+esc(fr(f.jour))+", "+esc(f.tranche)+(f.pb?"<br>Problème : "+esc(f.pb):"")+"<br>Déplacement payé : "+(f.frais?fcfa(f.frais):"à confirmer")+" (payé depuis "+esc(f.ref||"—")+")<br><a href=\""+mapUrl(f)+"\" target=\"_blank\" rel=\"noopener\">Voir sur Google Maps</a> · <a href=\""+itiUrl(f)+"\" target=\"_blank\" rel=\"noopener\">Itinéraire</a>";
   fp.value=d.presta!=null?d.presta:(f.presta!==""?f.presta:0);
   fz.value=d.zone||0;
   $("f_acces").checked=!!d.acces;$("f_danger").checked=!!d.danger;
   $("f_cable").value=d.cable||"";$("f_mat").value=d.mat||"";$("f_nego").value=d.nego||"";
   $("f_sigBox").hidden=true;$("f_err").textContent="";
-  var lock=f.statut==="accord"||f.statut==="refus";$("f_fs").disabled=lock;$("f_dec").hidden=lock;$("f_payBox").hidden=f.statut!=="accord";
+  var lock=f.statut==="accord"||f.statut==="refus"||f.statut==="paye";$("f_fs").disabled=lock;$("f_dec").hidden=lock;$("f_payBox").hidden=f.statut!=="accord";$("f_remise").value=f.remise||"";netInfo();
   fRender();vue("vFiche");affSig(f);
 }
 function affSig(f){
@@ -357,9 +362,21 @@ $("f_valid").addEventListener("click",function(){
   if(!sg1.drawn()){$("f_err").textContent="Le client doit signer avant de valider.";return}
   maj_fiche("accord",{sig:sg1.strokes,signe:new Date().toLocaleString("fr-FR"),distance:false,ecart:false});
   recap("DEVIS ACCEPTÉ","Devis accepté et signé par le client le "+cur.signe+". Les frais de déplacement déjà payés ne sont pas déduits.");
-  liste();
+  ouvrir(cur.id);
 });
 $("f_back").addEventListener("click",liste);
+function netInfo(){
+  if(!cur||!cur.devis)return;
+  var rm=parseInt($("f_remise").value,10)||0,tot=cur.devis.total;
+  $("f_net").textContent=rm>0?"Remise : "+(rm/tot*100).toFixed(1).replace(".",",")+" % · Net à payer : "+fcfa(Math.max(0,tot-rm)):"Montant à payer : "+fcfa(tot);
+}
+$("f_remise").addEventListener("input",netInfo);
+$("f_done").addEventListener("click",function(){
+  var rm=parseInt($("f_remise").value,10)||0,net=Math.max(0,cur.devis.total-rm);
+  if(!window.confirm("Confirmer : travail terminé et "+fcfa(net)+" reçus ?"))return;
+  var a=load();a.forEach(function(x){if(x.id===cur.id){x.statut="paye";x.remise=rm;x.net=net;x.paye=new Date().toLocaleDateString("fr-FR");cur=x}});save(a);
+  liste();
+});
 $("f_pay").addEventListener("click",function(){
   var rm=parseInt($("f_remise").value,10)||0,t=Math.max(0,cur.devis.total-rm);
   var m=["*PERFECT SERVICES TNT – PAIEMENT*","Bonjour "+cur.nom+", merci pour votre confiance.","Solde à payer : *"+fcfa(t)+"*"];
